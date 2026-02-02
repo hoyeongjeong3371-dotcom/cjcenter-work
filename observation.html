@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관찰일지 작성 - 충북청주지역자활센터</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>관찰일지 작성</h1>
+            <button onclick="location.href='index.html'" class="btn-back">← 메인으로</button>
+        </header>
+
+        <main>
+            <form id="observation-form" class="form-container">
+                <div class="form-group">
+                    <label for="date">작성일자</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="writer">작성자</label>
+                    <input type="text" id="writer" name="writer" placeholder="이름을 입력하세요" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="participant">참여주민 선택</label>
+                    <select id="participant" name="participant" required>
+                        <option value="">선택하세요</option>
+                        <option value="">불러오는 중...</option>
+                    </select>
+                    <small>관리코드 - 이름 (사업단)</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="expression">표정</label>
+                    <select id="expression" name="expression" required>
+                        <option value="">선택하세요</option>
+                        <option value="매우밝음">매우밝음</option>
+                        <option value="밝음">밝음</option>
+                        <option value="보통">보통</option>
+                        <option value="어두움">어두움</option>
+                        <option value="매우어두움">매우어두움</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="hygiene">위생 상태</label>
+                    <select id="hygiene" name="hygiene" required>
+                        <option value="">선택하세요</option>
+                        <option value="양호">양호</option>
+                        <option value="보통">보통</option>
+                        <option value="불량">불량</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="attitude">태도</label>
+                    <select id="attitude" name="attitude" required>
+                        <option value="">선택하세요</option>
+                        <option value="매우적극적">매우적극적</option>
+                        <option value="적극적">적극적</option>
+                        <option value="보통">보통</option>
+                        <option value="소극적">소극적</option>
+                        <option value="매우소극적">매우소극적</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="mood">기분</label>
+                    <select id="mood" name="mood" required>
+                        <option value="">선택하세요</option>
+                        <option value="매우좋음">매우좋음</option>
+                        <option value="좋음">좋음</option>
+                        <option value="보통">보통</option>
+                        <option value="나쁨">나쁨</option>
+                        <option value="매우나쁨">매우나쁨</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">특이사항</label>
+                    <textarea id="notes" name="notes" rows="5" placeholder="특이사항을 자유롭게 기술하세요"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="photo">사진 첨부 (선택)</label>
+                    <input type="file" id="photo" name="photo" accept="image/*">
+                    <small>JPG, PNG 파일 가능</small>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">제출하기</button>
+                    <button type="reset" class="btn-secondary">초기화</button>
+                </div>
+            </form>
+
+            <div id="status-message" class="status-message"></div>
+        </main>
+    </div>
+
+    <script>
+        // 구글 앱스 스크립트 URL (배포 후 교체 필요)
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxdj0nSfqsyomFgICzRtcUMRdEkBr53PkGbhfDBDdSJdWEPOOGkhaooWfksBCkwHGnj/exec';
+
+        // 오늘 날짜 자동 설정
+        document.getElementById('date').valueAsDate = new Date();
+
+        // 페이지 로드 시 참여주민 목록 불러오기
+        async function loadParticipants() {
+            try {
+                const response = await fetch(SCRIPT_URL + '?action=getParticipants');
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    const select = document.getElementById('participant');
+                    // 기존 옵션 제거
+                    select.innerHTML = '<option value="">선택하세요</option>';
+                    
+                    // 참여주민 목록 추가
+                    result.data.forEach(p => {
+                        const option = document.createElement('option');
+                        option.value = p.code;
+                        option.textContent = `${p.code} - ${p.name}${p.unit ? ' (' + p.unit + ')' : ''}`;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('참여주민 목록 로드 실패:', error);
+                const select = document.getElementById('participant');
+                select.innerHTML = '<option value="">오류: 목록을 불러올 수 없습니다</option>';
+            }
+        }
+
+        // 페이지 로드 시 실행
+        window.addEventListener('DOMContentLoaded', loadParticipants);
+
+        // 폼 제출 처리
+        document.getElementById('observation-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const statusMsg = document.getElementById('status-message');
+            statusMsg.textContent = '제출 중...';
+            statusMsg.className = 'status-message info';
+
+            // 폼 데이터 수집
+            const formData = {
+                type: 'observation',
+                date: document.getElementById('date').value,
+                writer: document.getElementById('writer').value,
+                participant: document.getElementById('participant').value,
+                participantText: document.getElementById('participant').selectedOptions[0].text,
+                expression: document.getElementById('expression').value,
+                hygiene: document.getElementById('hygiene').value,
+                attitude: document.getElementById('attitude').value,
+                mood: document.getElementById('mood').value,
+                notes: document.getElementById('notes').value,
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                console.log('제출 데이터:', formData);
+                
+                // 실제 데이터 전송
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                // 성공 메시지
+                statusMsg.textContent = '✓ 관찰일지가 성공적으로 제출되었습니다.';
+                statusMsg.className = 'status-message success';
+                
+                // 폼 초기화
+                setTimeout(() => {
+                    this.reset();
+                    document.getElementById('date').valueAsDate = new Date();
+                    statusMsg.textContent = '';
+                }, 2000);
+
+            } catch (error) {
+                statusMsg.textContent = '✗ 제출 실패: ' + error.message;
+                statusMsg.className = 'status-message error';
+            }
+        });
+    </script>
+</body>
+</html>

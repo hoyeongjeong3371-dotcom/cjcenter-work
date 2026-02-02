@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대시보드 - 충북청주지역자활센터</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .stat-card .number {
+            font-size: 36px;
+            font-weight: bold;
+        }
+        
+        .data-table {
+            background-color: var(--card-background);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+        
+        .data-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .data-table th {
+            background-color: var(--background-color);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .data-table tr:hover {
+            background-color: var(--background-color);
+        }
+        
+        .filter-bar {
+            background-color: var(--card-background);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-bar select,
+        .filter-bar input {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>대시보드</h1>
+            <button onclick="location.href='index.html'" class="btn-back">← 메인으로</button>
+        </header>
+
+        <main>
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3>관찰일지</h3>
+                    <div class="number" id="stat-observation">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>설문지</h3>
+                    <div class="number" id="stat-survey">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>상담일지</h3>
+                    <div class="number" id="stat-counseling">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>출퇴근 기록</h3>
+                    <div class="number" id="stat-attendance">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>업무보고</h3>
+                    <div class="number" id="stat-report">0</div>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <select id="filter-type">
+                    <option value="">전체 양식</option>
+                    <option value="observation">관찰일지</option>
+                    <option value="survey">설문지</option>
+                    <option value="counseling">상담일지</option>
+                    <option value="attendance">출퇴근 기록</option>
+                    <option value="report">업무보고</option>
+                </select>
+                
+                <input type="date" id="filter-date-from" placeholder="시작일">
+                <input type="date" id="filter-date-to" placeholder="종료일">
+                
+                <button onclick="applyFilter()" class="btn-primary">조회</button>
+                <button onclick="exportToExcel()" class="btn-secondary">엑셀 다운로드</button>
+            </div>
+
+            <div class="data-table">
+                <h2>최근 제출 내역</h2>
+                <table id="data-table">
+                    <thead>
+                        <tr>
+                            <th>제출일시</th>
+                            <th>양식 유형</th>
+                            <th>작성자</th>
+                            <th>내용 요약</th>
+                            <th>상세보기</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                                데이터를 불러오는 중입니다...<br>
+                                <small>실제 배포 후 구글 시트의 데이터가 표시됩니다.</small>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 통계 데이터 로드
+        async function loadStatistics() {
+            // 실제 배포 시 Google Apps Script에서 데이터 가져오기
+            const stats = {
+                observation: 0,
+                survey: 0,
+                counseling: 0,
+                attendance: 0,
+                report: 0
+            };
+
+            document.getElementById('stat-observation').textContent = stats.observation;
+            document.getElementById('stat-survey').textContent = stats.survey;
+            document.getElementById('stat-counseling').textContent = stats.counseling;
+            document.getElementById('stat-attendance').textContent = stats.attendance;
+            document.getElementById('stat-report').textContent = stats.report;
+        }
+
+        // 데이터 테이블 로드
+        async function loadDataTable() {
+            // 실제 배포 시 Google Apps Script에서 데이터 가져오기
+            console.log('데이터 로딩 중...');
+        }
+
+        // 필터 적용
+        function applyFilter() {
+            const type = document.getElementById('filter-type').value;
+            const dateFrom = document.getElementById('filter-date-from').value;
+            const dateTo = document.getElementById('filter-date-to').value;
+
+            console.log('필터 적용:', { type, dateFrom, dateTo });
+            
+            // 실제 배포 시 필터링된 데이터 로드
+            alert('필터 기능은 배포 후 활성화됩니다.');
+        }
+
+        // 엑셀 다운로드
+        function exportToExcel() {
+            alert('엑셀 다운로드 기능은 배포 후 활성화됩니다.');
+        }
+
+        // 페이지 로드 시 데이터 불러오기
+        window.onload = function() {
+            loadStatistics();
+            loadDataTable();
+        };
+    </script>
+</body>
+</html>

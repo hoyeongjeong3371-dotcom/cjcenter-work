@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>충북청주지역자활센터 업무관리 시스템</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>충북청주지역자활센터</h1>
+            <h2>업무관리 시스템</h2>
+            <div id="user-info"></div>
+        </header>
+
+        <main>
+            <div class="card-grid">
+                <div class="card" onclick="location.href='observation.html'">
+                    <div class="card-icon">📋</div>
+                    <h3>관찰일지</h3>
+                    <p>참여주민 활동 관찰 기록</p>
+                </div>
+
+                <div class="card" onclick="location.href='survey.html'">
+                    <div class="card-icon">📊</div>
+                    <h3>설문지</h3>
+                    <p>만족도 조사 및 프로그램 평가</p>
+                </div>
+
+                <div class="card" onclick="location.href='counseling.html'">
+                    <div class="card-icon">💬</div>
+                    <h3>상담일지</h3>
+                    <p>사례관리 상담 기록</p>
+                </div>
+
+                <div class="card" onclick="location.href='attendance.html'">
+                    <div class="card-icon">⏰</div>
+                    <h3>출퇴근 기록</h3>
+                    <p>참여주민 출퇴근 관리</p>
+                </div>
+
+                <div class="card" onclick="location.href='report.html'">
+                    <div class="card-icon">📝</div>
+                    <h3>업무보고</h3>
+                    <p>일일 업무 보고서 작성</p>
+                </div>
+
+                <div class="card" onclick="location.href='dashboard.html'">
+                    <div class="card-icon">📈</div>
+                    <h3>대시보드</h3>
+                    <p>제출 내역 조회 및 통계</p>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2025 충북청주지역자활센터. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        // 구글 로그인 상태 확인 (추후 구현)
+        function checkLoginStatus() {
+            const userInfo = document.getElementById('user-info');
+            // 샘플: 실제로는 Google OAuth 연동
+            userInfo.innerHTML = '<button onclick="login()">로그인</button>';
+        }
+
+        function login() {
+            alert('구글 로그인 기능은 배포 후 활성화됩니다.');
+        }
+
+        checkLoginStatus();
+    </script>
+</body>
+</html>

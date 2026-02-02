@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>상담일지 작성 - 충북청주지역자활센터</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>상담일지 작성</h1>
+            <button onclick="location.href='index.html'" class="btn-back">← 메인으로</button>
+        </header>
+
+        <main>
+            <form id="counseling-form" class="form-container">
+                <div class="form-group">
+                    <label for="date">상담일자</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="writer">상담자</label>
+                    <input type="text" id="writer" name="writer" placeholder="이름을 입력하세요" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="participant">참여주민 선택</label>
+                    <select id="participant" name="participant" required>
+                        <option value="">선택하세요</option>
+                        <option value="">불러오는 중...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="counseling-type">상담 유형</label>
+                    <select id="counseling-type" name="counseling-type" required>
+                        <option value="">선택하세요</option>
+                        <option value="초기상담">초기 상담</option>
+                        <option value="정기상담">정기 상담</option>
+                        <option value="위기개입">위기 개입</option>
+                        <option value="종결상담">종결 상담</option>
+                        <option value="기타">기타</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="content">상담 내용</label>
+                    <textarea id="content" name="content" rows="8" placeholder="상담 내용을 상세히 기록하세요" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="action">조치사항</label>
+                    <textarea id="action" name="action" rows="5" placeholder="향후 조치사항 및 계획을 기록하세요"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">제출하기</button>
+                    <button type="reset" class="btn-secondary">초기화</button>
+                </div>
+            </form>
+
+            <div id="status-message" class="status-message"></div>
+        </main>
+    </div>
+
+    <script>
+        // 구글 앱스 스크립트 URL (배포 후 교체 필요)
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxdj0nSfqsyomFgICzRtcUMRdEkBr53PkGbhfDBDdSJdWEPOOGkhaooWfksBCkwHGnj/exec';
+
+        document.getElementById('date').valueAsDate = new Date();
+
+        // 페이지 로드 시 참여주민 목록 불러오기
+        async function loadParticipants() {
+            try {
+                const response = await fetch(SCRIPT_URL + '?action=getParticipants');
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    const select = document.getElementById('participant');
+                    select.innerHTML = '<option value="">선택하세요</option>';
+                    
+                    result.data.forEach(p => {
+                        const option = document.createElement('option');
+                        option.value = p.code;
+                        option.textContent = `${p.code} - ${p.name}${p.unit ? ' (' + p.unit + ')' : ''}`;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('참여주민 목록 로드 실패:', error);
+                const select = document.getElementById('participant');
+                select.innerHTML = '<option value="">오류: 목록을 불러올 수 없습니다</option>';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', loadParticipants);
+
+        document.getElementById('counseling-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const statusMsg = document.getElementById('status-message');
+            statusMsg.textContent = '제출 중...';
+            statusMsg.className = 'status-message info';
+
+            const formData = {
+                type: 'counseling',
+                date: document.getElementById('date').value,
+                writer: document.getElementById('writer').value,
+                participant: document.getElementById('participant').value,
+                participantText: document.getElementById('participant').selectedOptions[0].text,
+                counselingType: document.getElementById('counseling-type').value,
+                content: document.getElementById('content').value,
+                action: document.getElementById('action').value,
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                console.log('제출 데이터:', formData);
+                
+                // 실제 데이터 전송
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                statusMsg.textContent = '✓ 상담일지가 성공적으로 제출되었습니다.';
+                statusMsg.className = 'status-message success';
+                
+                setTimeout(() => {
+                    this.reset();
+                    document.getElementById('date').valueAsDate = new Date();
+                    statusMsg.textContent = '';
+                }, 2000);
+
+            } catch (error) {
+                statusMsg.textContent = '✗ 제출 실패: ' + error.message;
+                statusMsg.className = 'status-message error';
+            }
+        });
+    </script>
+</body>
+</html>
